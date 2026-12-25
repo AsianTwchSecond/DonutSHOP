@@ -12,8 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - run: gradle build
+      - name: Unzip and build
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -oq "$z"; fi; done
+          f=$(find . -name settings.gradle.kts | head -n1)
+          test -n "$f" || { echo "Project files not found"; exit 1; }
+          gradle -p "$(dirname "$f")" build
       - uses: actions/upload-artifact@v4
         with:
           name: DonutShop
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
